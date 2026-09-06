@@ -1052,18 +1052,14 @@ var FRAG = [
 'void main(){',
 '  vec2 uv=vUv;',
 '  float asp=uRes.x/max(uRes.y,1.0);',
-'  vec2 auv=vec2(uv.x*asp,uv.y), am=vec2(uMouse.x*asp,uMouse.y);',
-'  float d=distance(auv,am);',
-'  float rip=smoothstep(0.42,0.0,d)*uForce;',
-'  vec2 dir=normalize(auv-am+vec2(0.0001));',
-'  uv+=dir*rip*0.05*sin(d*20.0-uTime*2.2)/vec2(asp,1.0);',
+'  vec2 par=(uMouse-vec2(0.5))*0.02*uForce;',
 '  float n=snoise(uv*2.1+uTime*0.05);',
 '  float wave=sin(uProg*3.14159);',
 '  vec2 dsp=vec2(n,n*0.6)*0.17*wave*uAmp;',
-'  vec2 z=(uv-0.5)/uZoom+0.5;',
+'  vec2 z=(uv-0.5)/(uZoom*(1.0+0.025*uForce))+0.5-par;',
 '  vec2 uv0=fitUV(clamp(z-dsp,-0.4,1.4),uRes,uImg0);',
 '  vec2 uv1=fitUV(clamp(z+dsp,-0.4,1.4),uRes,uImg1);',
-'  float sh=0.005*wave+rip*0.007;',
+'  float sh=0.005*wave;',
 '  vec3 c0=vec3(texture2D(uTex0,uv0+vec2(sh,0.0)).r,texture2D(uTex0,uv0).g,texture2D(uTex0,uv0-vec2(sh,0.0)).b);',
 '  vec3 c1=vec3(texture2D(uTex1,uv1+vec2(sh,0.0)).r,texture2D(uTex1,uv1).g,texture2D(uTex1,uv1-vec2(sh,0.0)).b);',
 '  float x=(n*0.5+0.5)*0.68+uv.x*0.26+uv.y*0.06;',
@@ -1266,9 +1262,8 @@ if(hero.ok){
     hero.mouseT[0] = (e.clientX - r.left)/r.width;
     hero.mouseT[1] = 1 - (e.clientY - r.top)/r.height;
     hero.forceT = 1;
-    clearTimeout(hero._ft);
-    hero._ft = setTimeout(function(){ hero.forceT = 0; }, 420);
   });
+  heroEl.addEventListener('pointerenter', function(){ hero.forceT = 1; });
   heroEl.addEventListener('pointerleave', function(){ hero.forceT = 0; });
   if(!reduced){
     heroTimer = setInterval(function(){
@@ -1365,9 +1360,9 @@ D.addEventListener('keydown', function(e){
     var r=st.getBoundingClientRect();
     vGL.mouseT[0]=(e.clientX-r.left)/r.width;
     vGL.mouseT[1]=1-(e.clientY-r.top)/r.height;
-    vGL.forceT=0.8;
-    clearTimeout(vGL._ft); vGL._ft=setTimeout(function(){ vGL.forceT=0; },400);
+    vGL.forceT=0.55;
   });
+  st.addEventListener('pointerleave', function(){ if(vGL.ok) vGL.forceT=0; });
 })();
 
 /* ============================================================
